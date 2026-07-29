@@ -1,0 +1,81 @@
+---
+title: Writing MDX with Syntax Highlighting
+description: A tour of the markdown features available in blog posts, including code blocks and a table of contents.
+image: /images/blog/blog-post-4.jpg
+date: "2023-05-10"
+authors:
+  - shadcn
+---
+
+Blog posts are written in MDX and compiled with Contentlayer. This post walks
+through the markdown features you can use, how code blocks are highlighted, and
+how the table of contents is generated.
+
+## Markdown
+
+Everything you expect from GitHub Flavored Markdown works: **bold**, _italic_,
+`inline code`, [links](https://nextjs.org), lists, tables and blockquotes.
+
+> Markdown is a plain text format for writing structured documents.
+
+### Lists
+
+1. Write your post in `content/blog`.
+2. Add the frontmatter fields required by the `Post` document type.
+3. Run the dev server and preview it at `/blog/<slug>`.
+
+### Tables
+
+| Feature             | Plugin               |
+| ------------------- | -------------------- |
+| Tables, footnotes   | `remark-gfm`         |
+| Syntax highlighting | `rehype-pretty-code` |
+| Heading anchors     | `rehype-slug`        |
+
+## Syntax highlighting
+
+Code blocks are highlighted at build time by `rehype-pretty-code`, so no
+JavaScript ships to the browser for highlighting.
+
+```tsx
+import { allPosts } from "contentlayer/generated"
+
+export function getPost(slug: string) {
+  return allPosts.find((post) => post.slugAsParams === slug)
+}
+```
+
+You can also highlight specific lines:
+
+```js {2}
+const posts = allPosts
+  .filter((post) => post.published)
+  .sort((a, b) => Number(new Date(b.date)) - Number(new Date(a.date)))
+```
+
+### Other languages
+
+```bash
+pnpm dev
+```
+
+## Table of contents
+
+Headings are parsed from the raw MDX with `mdast-util-toc` and rendered in a
+sticky sidebar on large screens. Every heading gets an `id` from `rehype-slug`,
+so the entries link directly to the matching section and the active one is
+highlighted as you scroll.
+
+### Nesting
+
+Only the first two heading levels are shown, which keeps the sidebar readable
+on long posts like this one.
+
+## Components
+
+MDX components such as callouts are available too:
+
+<Callout>
+  Add a new post by dropping an `.mdx` file into `content/blog`. Contentlayer
+  picks it up on the next build.
+</Callout>
